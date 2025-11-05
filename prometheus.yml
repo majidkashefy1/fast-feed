@@ -1,0 +1,20 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: 'fastfeed-backend'
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['backend:5000']
+
+  - job_name: 'redis-exporter'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+
+  - job_name: 'postgres-exporter'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+
+  - job_name: 'backend'
+    static_configs:
+      - targets: ['backend:5000']

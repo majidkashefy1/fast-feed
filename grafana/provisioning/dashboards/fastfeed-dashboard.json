@@ -1,0 +1,105 @@
+{
+  "id": null,
+  "uid": "fastfeed-observability",
+  "title": "FastFeed Observability",
+  "tags": [
+    "fastfeed",
+    "observability"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 16,
+  "version": 1,
+  "panels": [
+    {
+      "type": "graph",
+      "title": "HTTP Request Duration (P95)",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[1m])) by (le))",
+          "legendFormat": "P95"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Cache Hits (5m)",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "increase(cache_hits_total[5m])"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Cache Misses (5m)",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "increase(cache_misses_total[5m])"
+        }
+      ]
+    },
+    {
+      "type": "graph",
+      "title": "Redis Memory Usage (bytes)",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 6
+      },
+      "targets": [
+        {
+          "expr": "redis_memory_used_bytes"
+        }
+      ]
+    },
+    {
+      "type": "graph",
+      "title": "Postgres Connections",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 6,
+        "h": 6
+      },
+      "targets": [
+        {
+          "expr": "pg_stat_activity_count"
+        }
+      ]
+    },
+    {
+      "type": "graph",
+      "title": "External API Failures (5m)",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 18,
+        "h": 6
+      },
+      "targets": [
+        {
+          "expr": "increase(external_api_failures_total[5m])"
+        }
+      ]
+    }
+  ]
+}

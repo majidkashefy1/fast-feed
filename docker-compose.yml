@@ -1,0 +1,89 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fastfeed_db
+    environment:
+      POSTGRES_USER: fastfeed_user
+      POSTGRES_PASSWORD: fastfeed_pass
+      POSTGRES_DB: fastfeed
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    # internal only, no ports exposed to host
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:latest
+    container_name: fastfeed_postgres_exporter
+    environment:
+      DATA_SOURCE_NAME: "postgresql://fastfeed_user:fastfeed_pass@postgres:5432/fastfeed?sslmode=disable"
+    depends_on:
+      - postgres
+    # internal only
+
+  redis:
+    image: redis:alpine
+    container_name: fastfeed_cache
+    # internal only
+
+  redis-exporter:
+    image: oliver006/redis_exporter:latest
+    container_name: fastfeed_redis_exporter
+    environment:
+      REDIS_ADDR: "redis:6379"
+    depends_on:
+      - redis
+    # internal only
+
+  backend:
+    build: ./backend
+    container_name: fastfeed_backend
+    env_file:
+      - ./backend/.env
+    environment:
+      - DATABASE_URL=postgresql://fastfeed_user:fastfeed_pass@postgres:5432/fastfeed
+      - REDIS_URL=redis://redis:6379
+      - PORT=5000
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: ./frontend
+    container_name: fastfeed_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: fastfeed_prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - backend
+      - redis-exporter
+      - postgres-exporter
+
+  grafana:
+    build: ./grafana
+    container_name: fastfeed_grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_INSTALL_PLUGINS=grafana-piechart-panel
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+volumes:
+  db_data:
+  grafana_data:
